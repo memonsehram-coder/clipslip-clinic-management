@@ -1,0 +1,17 @@
+{% extends "app.html" %}
+{% set active = 'queue' %}
+{% block title %}CliqSlip - Edit token {{ p.token }}{% endblock %}
+{% block heading %}Edit token #{{ p.token }}{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:640px">
+  <a class="back" href="{{ url_for('patients_day', day=day) }}"><svg class="ic"><use href="#i-back"/></svg>Back to list</a>
+  <section class="card">
+    <h2>Correct the details</h2>
+    <p class="sub">Token number <b>#{{ p.token }}</b> stays the same. Only the details below will change.</p>
+    <form method="post">
+      {% include "_patient_fields.html" %}
+      <button class="btn block" type="submit"><svg class="ic"><use href="#i-check"/></svg>Save changes</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

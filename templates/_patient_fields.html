@@ -1,0 +1,34 @@
+<div class="row2">
+  <div class="field"><label for="patient_name">Patient name</label>
+    <input id="patient_name" name="patient_name" required value="{{ p.patient_name or '' }}" placeholder="Muhammad Ali" autocomplete="off"></div>
+  <div class="field"><label for="patient_phone">Phone number</label>
+    <input id="patient_phone" name="patient_phone" required inputmode="tel" value="{{ p.phone or '' }}" placeholder="0300-1234567" autocomplete="off">
+    <span class="hint" id="lookupHint"></span></div>
+</div>
+<div class="row2">
+  <div class="field"><label for="patient_age">Age (years)</label>
+    <input id="patient_age" name="patient_age" type="number" min="0" max="130" required value="{{ p.patient_age or '' }}" placeholder="32"></div>
+  <div class="field"><label for="patient_gender">Gender</label>
+    <select id="patient_gender" name="patient_gender">
+      {% for g in ['Male', 'Female', 'Other'] %}<option value="{{ g }}" {{ 'selected' if p.gender == g }}>{{ g }}</option>{% endfor %}
+    </select></div>
+</div>
+<div class="row2">
+  <div class="field"><label for="bp-input">Blood pressure</label>
+    <input id="bp-input" name="blood_pressure" inputmode="numeric" maxlength="7" value="{{ p.bp or '' }}" placeholder="120/80"></div>
+  <div class="field"><label for="heart_rate">Pulse</label>
+    <input id="heart_rate" name="heart_rate" value="{{ p.heart_rate or '' }}" placeholder="72 bpm"></div>
+</div>
+<div class="field"><label for="sugar">Sugar (BSR)</label>
+  <input id="sugar" name="sugar" value="{{ p.sugar or '' }}" placeholder="110 mg/dL"></div>
+<div class="field"><label for="notes">Symptoms / notes</label>
+  <textarea id="notes" name="notes" maxlength="600" placeholder="Fever, cough, checkup...">{{ p.notes or '' }}</textarea></div>
+<script>
+  (function(){
+    var bp=document.getElementById('bp-input');
+    bp.addEventListener('input',function(){
+      if(bp.value.indexOf('/')>-1) return;           // pehle se slash hai to na chheren
+      var v=bp.value.replace(/\D/g,''); if(v.length>3) v=v.slice(0,3)+'/'+v.slice(3,6); bp.value=v;
+    });
+  })();
+</script>

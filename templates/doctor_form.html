@@ -1,47 +1,33 @@
 {% extends "base.html" %}
-
-{% block title %}CliqSlip - Doctor & Clinic Profile{% endblock %}
-
-{% block content %}
-<div class="split-login-container">
-    <div class="login-left-side" style="align-items: flex-start; padding-top: 40px;">
-        <div class="login-form-box" style="max-width: 480px;">
-            <div class="brand-title-area">
-                <h1 class="company-name">Clinic Setup</h1>
-                <p class="company-tagline">Fill in your professional details</p>
-            </div>
-
-            <form action="/doctor-form" method="POST">
-                <div class="input-group">
-                    <label for="doctor_name">Full Name (Dr.)</label>
-                    <input type="text" id="doctor_name" name="doctor_name" required placeholder="Dr. Ali Khan">
-                </div>
-                <div class="input-group">
-                    <label for="clinic_name">Clinic / Hospital Name</label>
-                    <input type="text" id="clinic_name" name="clinic_name" required placeholder="City Health Care Clinic">
-                </div>
-                <div class="input-group">
-                    <label for="clinic_phone">Clinic Phone Number</label>
-                    <input type="text" id="clinic_phone" name="clinic_phone" required placeholder="03001234567">
-                </div>
-                <div class="input-group">
-                    <label for="fee">Consultation Fee (PKR)</label>
-                    <input type="number" id="fee" name="fee" required placeholder="1500">
-                </div>
-                <div class="input-group">
-                    <label for="specialization">Specialization</label>
-                    <input type="text" id="specialization" name="specialization" required placeholder="General Physician / Cardiologist">
-                </div>
-
-                <button type="submit" class="btn-login" style="margin-top: 15px;">Save & Open Dashboard</button>
-            </form>
+{% block title %}CliqSlip - Clinic details{% endblock %}
+{% block page %}
+<div class="auth">
+  <div class="auth-form">
+    <div class="auth-box">
+      <div class="logo"><img src="{{ url_for('static', filename='logo.png') }}" alt=""><b>CliqSlip</b></div>
+      <h1>{{ 'Your clinic details' if first else 'Edit clinic details' }}</h1>
+      <p class="sub">{% if first %}This is asked only once. It will be printed on the slip.{% else %}Make changes here. They will appear on slips of new tokens.{% endif %}</p>
+      {% include "_flash.html" %}
+      <form method="post" action="/doctor-form">
+        <div class="field"><label for="doctor_name">Doctor name</label>
+          <input id="doctor_name" name="doctor_name" required value="{{ profile.get('doctor_name') or '' }}" placeholder="Dr. Ali Khan"></div>
+        <div class="field"><label for="clinic_name">Clinic / hospital name</label>
+          <input id="clinic_name" name="clinic_name" required value="{{ profile.get('clinic_name') or '' }}" placeholder="City Health Care Clinic"></div>
+        <div class="row2">
+          <div class="field"><label for="clinic_phone">Clinic phone</label>
+            <input id="clinic_phone" name="clinic_phone" required inputmode="tel" value="{{ profile.get('clinic_phone') or '' }}" placeholder="03001234567"></div>
+          <div class="field"><label for="fee">Consultation fee (PKR)</label>
+            <input id="fee" name="fee" type="number" min="0" required value="{{ profile.get('consultation_fee') or '' }}" placeholder="1500"></div>
         </div>
+        <div class="field"><label for="specialization">Specialization</label>
+          <input id="specialization" name="specialization" required value="{{ profile.get('specialization') or '' }}" placeholder="General Physician"></div>
+        <div class="field"><label for="clinic_address">Address <span class="muted">(optional)</span></label>
+          <input id="clinic_address" name="clinic_address" value="{{ profile.get('clinic_address') or '' }}" placeholder="Main Road, Hyderabad"></div>
+        <button class="btn block" type="submit">{{ 'Save and open dashboard' if first else 'Save' }}</button>
+        {% if not first %}<p style="text-align:center;margin-top:14px"><a href="/settings" class="back">Back to settings</a></p>{% endif %}
+      </form>
     </div>
-
-    <div class="login-right-side">
-        <div class="image-frame-card">
-            <img src="{{ url_for('static', filename='login_bg.png') }}" alt="Clinic Background" class="right-bg-img">
-        </div>
-    </div>
+  </div>
+  <div class="auth-art"><img src="{{ url_for('static', filename='login_bg.png') }}" alt=""></div>
 </div>
 {% endblock %}

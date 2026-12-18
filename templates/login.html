@@ -1,48 +1,23 @@
 {% extends "base.html" %}
-
-{% block title %}CliqSlip - Secure Login{% endblock %}
-
-{% block content %}
-<div class="split-login-container">
-    <!-- Left Side: Login Form Box -->
-    <div class="login-left-side">
-        <div class="login-form-box">
-            
-            <div class="brand-title-area">
-                <h1 class="company-name">Welcome Back</h1>
-                <p class="company-tagline">Please sign in to access your clinic panel</p>
-            </div>
-
-            <form action="/login" method="POST">
-                <div class="input-group">
-                    <label for="email">Doctor Email</label>
-                    <input type="email" id="email" name="email" required placeholder="doctor@clinic.com">
-                </div>
-                <div class="input-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required placeholder="••••••••">
-                </div>
-                
-                <!-- Forgot Password Link -->
-                <div class="forgot-password-container">
-                    <a href="/forgot-password" class="auth-link">Forgot Password?</a>
-                </div>
-
-                <button type="submit" class="btn-login">Login to Dashboard</button>
-            </form>
-
-            <!-- Create New Account Option -->
-            <div class="signup-prompt">
-                <p>Don't have an account? <a href="/signup" class="auth-link">Create New Account</a></p>
-            </div>
-        </div>
+{% block title %}CliqSlip - Login{% endblock %}
+{% block page %}
+<div class="auth">
+  <div class="auth-form">
+    <div class="auth-box">
+      <div class="logo"><img src="{{ url_for('static', filename='logo.png') }}" alt=""><b>CliqSlip</b></div>
+      <h1>Clinic login</h1>
+      <p class="sub">Enter the ID and password you were given.</p>
+      {% include "_flash.html" %}
+      <form method="post" action="/login" autocomplete="on">
+        <div class="field"><label for="login_id">Login ID</label>
+          <input id="login_id" name="login_id" required autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" value="{{ login_id or '' }}" placeholder="cityclinic01"></div>
+        <div class="field"><label for="password">Password</label>
+          <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Password"></div>
+        <button class="btn block" type="submit">Log in</button>
+      </form>
+      <p class="devline">Forgot your password? Ask the developer for a new one{% if support %}: {{ support }}{% endif %}.<br>Developed by {{ dev_name }}</p>
     </div>
-
-    <!-- Right Side: Clean Auto-Scaling Image Frame (Red Box Removed) -->
-    <div class="login-right-side">
-        <div class="image-frame-card">
-            <img src="{{ url_for('static', filename='login_bg.png') }}" alt="Clinic Background" class="right-bg-img">
-        </div>
-    </div>
+  </div>
+  <div class="auth-art"><img src="{{ url_for('static', filename='login_bg.png') }}" alt=""></div>
 </div>
 {% endblock %}

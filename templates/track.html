@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Live token{% endblock %}
+{% block page %}
+<div class="track-body"><div class="track">
+{% if not info %}
+  <div class="msg bad">This link is not valid or the token was not found. Please scan the QR on your slip again.</div>
+{% else %}
+  <div class="clinic"><h1 id="clinic">{{ info.clinic }}</h1><span class="muted">Dr. <span id="doctor">{{ info.doctor }}</span></span></div>
+  <div class="ticket"><div class="lbl">Your token</div><div class="num" id="mine">{{ info.token }}</div></div>
+  <div class="grid g2">
+    <div class="stat"><span>Now serving</span><b id="serving">{{ info.serving or '-' }}</b></div>
+    <div class="stat hl"><span>Patients ahead of you</span><b id="ahead">{{ info.ahead }}</b></div>
+  </div>
+  <div class="msg" id="msg">&nbsp;</div>
+  <p class="muted" style="text-align:center;font-size:13px;margin:0">This page updates automatically.<br>CliqSlip &middot; Developed by {{ dev_name }}</p>
+{% endif %}
+</div></div>
+{% endblock %}
+{% block scripts %}
+{% if info %}
+<script>
+  var code={{ code|tojson }};
+  function paint(d){
+    if(!d.ok) return;
+    document.getElementById('serving').textContent=d.serving||'-';
+    document.getElementById('ahead').textContent=d.ahead;
+    var m=document.getElementById('msg'), t='', c='msg';
+    if(!d.is_today){t='This token is not for today.';c+=' bad';}
+    else if(d.status==='serving'){t='It is your turn. Please go inside.';c+=' now';}
+    else if(d.status==='done'){t='Your visit is complete. Get well soon.';}
+    else if(d.status==='cancelled'){t='This token was cancelled. Please contact reception.';c+=' bad';}
+    else if(d.ahead<=2){t='Your turn is near. Please stay close to the clinic.';c+=' near';}
+    else {t='Please wait for your turn.';}
+    if(d.priority && d.status==='waiting') t+=' (Emergency token)';
+    m.className=c; m.textContent=t;
+  }
+  function pull(){ if(document.hidden) return;
+    fetch('/api/t/'+code).then(function(r){return r.json();}).then(paint).catch(function(){}); }
+  pull(); setInterval(pull,8000);
+</script>
+{% endif %}
+{% endblock %}

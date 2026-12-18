@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}CliqSlip - Admin{% endblock %}
+{% block page %}
+<div style="max-width:980px;margin:0 auto;padding:clamp(14px,3vw,32px)">
+  <header style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="" style="width:40px;height:40px;object-fit:contain">
+    <div style="flex:1"><h1 style="font-size:24px">Admin panel</h1><span class="muted">Create and manage clinic accounts</span></div>
+    <button class="icon-btn" data-theme-toggle aria-label="Dark / light mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+    <a class="btn ghost sm" href="/logout">Logout</a>
+  </header>
+  {% include "_flash.html" %}
+  {% if error %}<div class="flash err">{{ error }}</div>{% endif %}
+
+  {% if cred %}
+  <section class="cred" style="margin-bottom:18px">
+    <b>{{ cred.what }}. This password is shown only once, copy it now.</b>
+    <code id="credText">ID: {{ cred.id }}
+Password: {{ cred.pw }}
+Link: {{ base }}/login</code>
+    <button class="btn sm" type="button" onclick="navigator.clipboard.writeText(document.getElementById('credText').innerText);this.textContent='Copied'">Copy</button>
+    <a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text={{ ('CliqSlip login\nID: ' ~ cred.id ~ '\nPassword: ' ~ cred.pw ~ '\nLink: ' ~ base ~ '/login\nPlease change your password on first login.')|urlencode }}">Send on WhatsApp</a>
+  </section>
+  {% endif %}
+
+  <div class="grid g3" style="margin-bottom:18px">
+    <div class="stat"><span>Total clinics</span><b>{{ stats.total }}</b></div>
+    <div class="stat hl"><span>Active</span><b>{{ stats.active }}</b></div>
+    <div class="stat"><span>Expiring in 7 days</span><b>{{ stats.soon }}</b></div>
+  </div>
+
+  <div class="split">
+    <section class="card">
+      <h2>New clinic account</h2>
+      <p class="sub">You will get an ID and password. Give them to the clinic.</p>
+      <form method="post" action="/admin/create">
+        <div class="field"><label>Login ID</label><input name="login_id" required pattern="[a-zA-Z0-9._\-]{3,30}" autocapitalize="none" placeholder="cityclinic01"><span class="hint">a-z, 0-9, dot, dash, underscore (3 to 30)</span></div>
+        <div class="field"><label>Clinic name <span class="muted">(for your reference)</span></label><input name="clinic_label" placeholder="City Health Clinic"></div>
+        <div class="field"><label>Subscription</label>
+          <select name="days"><option value="30">30 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">1 year</option></select></div>
+        <button class="btn block" type="submit"><svg class="ic"><use href="#i-plus"/></svg>Create account</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Clinics ({{ clinics|length }})</h2>
+      {% for c in clinics %}
+      <div class="clinic-row">
+        <div class="top">
+          <div><b>{{ c.email }}</b><br><span class="muted">{{ c.clinic_name or 'No name' }}{% if c.doctor_name %} &middot; Dr. {{ c.doctor_name }}{% endif %}</span></div>
+          <div>
+            {% if c.state == 'disabled' %}<span class="chip off">Disabled</span>
+            {% elif c.state == 'expired' %}<span class="chip cancelled">Expired</span>
+            {% elif c.left is not none and c.left <= 7 %}<span class="chip waiting">{{ c.left }} days left</span>
+            {% else %}<span class="chip done">Active</span>{% endif %}
+          </div>
+        </div>
+        <div class="muted" style="font-size:13px">Expiry: {{ c.expiry_date or 'none' }} &middot; Last login: {{ c.last or 'never' }}{% if not c.profile_done %} &middot; Details pending{% endif %}</div>
+        <div class="acts">
+          <form method="post" action="/admin/action" class="inline"><input type="hidden" name="login_id" value="{{ c.email }}"><input type="hidden" name="action" value="extend">
+            <select name="days"><option value="30">+30 days</option><option value="90">+90 days</option><option value="180">+180 days</option><option value="365">+1 year</option></select>
+            <button class="btn sm" type="submit">Extend</button></form>
+          <form method="post" action="/admin/action"><input type="hidden" name="login_id" value="{{ c.email }}"><input type="hidden" name="action" value="toggle">
+            <button class="btn sm ghost" type="submit">{{ 'Enable' if c.state == 'disabled' else 'Disable' }}</button></form>
+          <form method="post" action="/admin/action" data-confirm="Create a new password for {{ c.email }}? The old password will stop working.">
+            <input type="hidden" name="login_id" value="{{ c.email }}"><input type="hidden" name="action" value="reset">
+            <button class="btn sm ghost" type="submit">New password</button></form>
+        </div>
+      </div>
+      {% else %}<div class="empty">No clinics yet. Create the first account.</div>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block page %}
+{% set active = active|default('') %}
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="brand"><img src="{{ url_for('static', filename='logo.png') }}" alt=""><b>CliqSlip</b></div>
+    <nav class="nav">
+      <a href="/dashboard" class="{{ 'on' if active=='dashboard' }}"><svg class="ic"><use href="#i-home"/></svg>Dashboard</a>
+      <a href="/queue" class="{{ 'on' if active=='queue' }}"><svg class="ic"><use href="#i-list"/></svg>Today's patients</a>
+      <a href="/database" class="{{ 'on' if active=='database' }}"><svg class="ic"><use href="#i-folder"/></svg>Database</a>
+      <a href="/reports" class="{{ 'on' if active=='reports' }}"><svg class="ic"><use href="#i-chart"/></svg>Reports</a>
+      <a href="/printer" class="{{ 'on' if active=='printer' }}"><svg class="ic"><use href="#i-printer"/></svg>Printer</a>
+      <a href="/settings" class="{{ 'on' if active=='settings' }}"><svg class="ic"><use href="#i-sliders"/></svg>Settings</a>
+      <a href="/about" class="{{ 'on' if active=='about' }}"><svg class="ic"><use href="#i-info"/></svg>About</a>
+    </nav>
+    <div class="who"><b>Dr. {{ session.get('doctor_name') }}</b>{{ session.get('clinic_name') }}</div>
+    <nav class="nav"><a href="/logout" class="out"><svg class="ic"><use href="#i-logout"/></svg>Logout</a></nav>
+  </aside>
+  <div class="scrim" id="scrim" onclick="toggleSide()"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu" onclick="toggleSide()" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="grow"><h1>{% block heading %}{% endblock %}</h1><small>{{ session.get('clinic_name') }}</small></div>
+      <button class="icon-btn" data-theme-toggle aria-label="Dark / light mode"><svg class="ic"><use href="#i-moon"/></svg></button>
+    </header>
+    <main class="content">
+      {% set dl = session.get('days_left') %}
+      {% if dl is not none and dl <= 7 %}
+        <div class="notice">Your subscription {{ 'ends today' if dl == 0 else ('ends in ' ~ dl ~ (' day' if dl == 1 else ' days')) }}. Please contact the developer to renew{% if support %}: {{ support }}{% endif %}.</div>
+      {% endif %}
+      {% include "_flash.html" %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="foot">CliqSlip &middot; Developed by {{ dev_name }}</footer>
+  </div>
+</div>
+{% endblock %}

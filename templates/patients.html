@@ -1,0 +1,86 @@
+{% extends "app.html" %}
+{% set active = 'queue' if is_today else 'database' %}
+{% block title %}CliqSlip - {{ display }}{% endblock %}
+{% block heading %}{{ "Today's patients" if is_today else display }}{% endblock %}
+{% macro act(r, name, label, icon, cls='') %}
+  <form method="post" action="{{ url_for('patient_action', day=day, token=r.token, action=name) }}"
+        {% if name == 'cancel' %}data-confirm="Cancel token #{{ r.token }}?"{% endif %}>
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <button class="btn sm {{ cls }}" type="submit"><svg class="ic" style="width:16px;height:16px"><use href="#{{ icon }}"/></svg>{{ label }}</button>
+  </form>
+{% endmacro %}
+{% block content %}
+<div class="stack">
+  {% if not is_today %}<a class="back" href="javascript:history.back()"><svg class="ic"><use href="#i-back"/></svg>Back</a>{% endif %}
+  <div class="grid g5">
+    <div class="stat hl"><span>{{ display }}</span><b>{{ total }}</b></div>
+    <div class="stat"><span>Waiting</span><b>{{ c.waiting }}</b></div>
+    <div class="stat"><span>Serving</span><b>{{ c.serving }}</b></div>
+    <div class="stat"><span>Seen</span><b>{{ c.done }}</b></div>
+    <div class="stat"><span>Cancelled</span><b>{{ c.cancelled }}</b></div>
+  </div>
+
+  <div>
+    <div class="tools">
+      <input class="search" id="q" type="search" placeholder="Search by name, token or phone" aria-label="Search">
+      <a class="btn ghost sm" href="/export?date={{ day }}"><svg class="ic" style="width:16px;height:16px"><use href="#i-down"/></svg>Excel (CSV)</a>
+    </div>
+    <div class="filters" id="filters" style="margin-bottom:14px">
+      <button class="on" data-f="">All</button><button data-f="waiting">Waiting</button>
+      <button data-f="serving">Serving</button><button data-f="done">Done</button><button data-f="cancelled">Cancelled</button>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Token</th><th>Patient</th><th>Phone</th><th>Vitals</th><th>Time</th><th>Status</th>{% if is_today %}<th>Actions</th>{% endif %}</tr></thead>
+        <tbody id="rows">
+        {% for r in rows %}
+          <tr data-st="{{ r.st }}" data-s="{{ (r.token ~ ' ' ~ (r.patient_name or '') ~ ' ' ~ (r.phone or ''))|lower }}"
+              class="{{ 'dim' if r.st == 'cancelled' }} {{ 'now' if r.st == 'serving' }}">
+            <td><span class="tok">#{{ r.token }}</span></td>
+            <td><b>{{ r.patient_name }}</b><br><span class="muted">{{ r.patient_age or '-' }} yrs / {{ r.gender or '-' }}</span></td>
+            <td>{{ r.phone or '-' }}</td>
+            <td class="muted">BP {{ r.bp or '-' }}<br>Sugar {{ r.sugar or '-' }}</td>
+            <td class="muted">{{ r.time }}</td>
+            <td>{% if r.prio %}<span class="chip prio">Emergency</span> {% endif %}
+              <span class="chip {{ r.st }}">{{ {'waiting': 'Waiting', 'serving': 'Serving', 'done': 'Done', 'cancelled': 'Cancelled'}[r.st] }}</span></td>
+            {% if is_today %}
+            <td><div class="acts">
+              {% if r.st in ('waiting', 'done') %}{{ act(r, 'call', 'Call', 'i-call') }}{% endif %}
+              {% if r.st == 'serving' %}{{ act(r, 'done', 'Done', 'i-check', 'green') }}{% endif %}
+              {% if r.st != 'cancelled' %}
+                <a class="btn sm ghost" href="{{ url_for('edit_patient', day=day, token=r.token) }}"><svg class="ic" style="width:16px;height:16px"><use href="#i-edit"/></svg>Edit</a>
+              {% endif %}
+              <a class="btn sm ghost" href="{{ url_for('reprint', day=day, token=r.token) }}"><svg class="ic" style="width:16px;height:16px"><use href="#i-printer"/></svg>Reprint</a>
+              {% if r.st in ('waiting', 'serving') %}{{ act(r, 'cancel', 'Cancel', 'i-x', 'danger') }}{% endif %}
+            </div></td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if not rows %}<div class="empty">{{ 'No token created today yet.' if is_today else 'No records for this date.' }}</div>{% endif %}
+      <div class="empty" id="none" style="display:none">No matching records.</div>
+    </div>
+    {% if not is_today %}<p class="muted" style="margin-top:12px">Records of previous days are view-only.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  var f='', q=document.getElementById('q'), rows=[].slice.call(document.querySelectorAll('#rows tr'));
+  function apply(){
+    var t=q.value.trim().toLowerCase().replace('#',''), shown=0;
+    rows.forEach(function(r){
+      var ok=(!f||r.dataset.st===f)&&(!t||r.dataset.s.indexOf(t)>-1); r.style.display=ok?'':'none'; if(ok) shown++;
+    });
+    document.getElementById('none').style.display=(rows.length&&!shown)?'block':'none';
+  }
+  q.addEventListener('input',apply);
+  document.getElementById('filters').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    f=b.dataset.f; [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);}); apply();
+  });
+</script>
+{% endblock %}

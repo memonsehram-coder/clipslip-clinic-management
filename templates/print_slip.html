@@ -1,166 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Print Slip - Token {{ slip.token_number }}</title>
-    <style>
-        /* Browser print (PC) ke liye: page 58mm ka ho, A4 na ho */
-        @page { size: 58mm auto; margin: 0; }
-
-        * { box-sizing: border-box; }
-
-        body {
-            font-family: 'Courier New', monospace;
-            margin: 0;
-            padding: 12px;
-            background: #f1f5f9;
-            color: #000;
-        }
-
-        .slip {
-            width: 100%;
-            max-width: 320px;
-            margin: 0 auto;
-            background: #fff;
-            padding: 14px 12px;
-            font-size: 13px;
-            border-radius: 6px;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.12);
-        }
-        .center { text-align: center; }
-        .line { border-bottom: 1px dashed #000; margin: 6px 0; }
-        .slip p { margin: 4px 0; line-height: 1.25; word-wrap: break-word; }
-        .slip h2 { margin: 4px 0; font-size: 20px; }
-        .slip h3 { margin: 4px 0; font-size: 15px; }
-
-        .actions { max-width: 320px; margin: 14px auto 0 auto; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
-        .actions form { margin: 0; }
-        .btn {
-            display: block;
-            width: 100%;
-            padding: 15px;
-            margin-top: 10px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            text-align: center;
-            text-decoration: none;
-            color: #fff;
-            cursor: pointer;
-            font-family: inherit;
-        }
-        .btn-green { background: #16a34a; }
-        .btn-blue { background: #2563eb; }
-        .btn-gray { background: #475569; }
-        .btn-red { background: #dc2626; }
-
-        .hint {
-            margin: 18px 0 0 0;
-            padding: 10px 12px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            color: #92400e;
-            border-radius: 8px;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-        .done {
-            margin: 18px 0 0 0;
-            padding: 12px;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #166534;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            text-align: center;
-        }
-
-        .warn {
-            max-width: 320px;
-            margin: 0 auto 10px auto;
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-            padding: 10px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            line-height: 1.5;
-            font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
-            font-weight: 600;
-        }
-
-        /* PC se print karte waqt sirf slip nikle, buttons nahi */
-        @media print {
-            body { background: #fff; padding: 0; }
-            .actions, .warn { display: none !important; }
-            .slip { width: 58mm; max-width: 58mm; box-shadow: none; border-radius: 0; padding: 2mm; font-size: 11px; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slip - Token {{ slip.token_number }}</title>
+  <style>
+    @page { size: 58mm auto; margin: 0; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Courier New', monospace; margin: 0; padding: 14px; background: #e8eeed; color: #000; }
+    .slip { width: 100%; max-width: 320px; margin: 0 auto; background: #fff; padding: 16px 13px; font-size: 13px; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+    .center { text-align: center; }
+    .line { border-bottom: 1px dashed #000; margin: 7px 0; }
+    .slip p { margin: 4px 0; line-height: 1.3; word-wrap: break-word; }
+    .slip h2 { margin: 4px 0; font-size: 22px; }
+    .slip h3 { margin: 4px 0; font-size: 15px; }
+    .emerg { background: #000; color: #fff; padding: 3px 0; font-weight: bold; letter-spacing: 1px; margin-bottom: 4px; }
+    .qr { text-align: center; margin: 8px 0 2px; }
+    .qr svg { width: 120px; height: 120px; }
+    .qr small { display: block; font-size: 11px; }
+    .dev { font-size: 11px; text-align: center; margin: 6px 0 0; }
+    .actions { max-width: 320px; margin: 14px auto 0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .actions form { margin: 0; }
+    .btn { display: block; width: 100%; padding: 15px; margin-top: 10px; border: 0; border-radius: 10px; font-size: 16px; font-weight: 700; text-align: center; text-decoration: none; color: #fff; cursor: pointer; font-family: inherit; }
+    .green { background: #16a34a; } .blue { background: #0b6e64; } .gray { background: #475569; } .red { background: #dc2626; }
+    .hint, .done, .warn { margin: 16px 0 0; padding: 11px 13px; border-radius: 10px; font-size: 13.5px; line-height: 1.5; }
+    .hint { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .done { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-weight: 700; text-align: center; }
+    .warn { max-width: 320px; margin: 0 auto 12px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-weight: 600; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .actions, .warn { display: none !important; }
+      .slip { width: 58mm; max-width: 58mm; box-shadow: none; border-radius: 0; padding: 2mm; font-size: 11px; }
+      .qr svg { width: 28mm; height: 28mm; }
+      .emerg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
 </head>
 <body>
+  {% if error %}<div class="warn">{{ error }}</div>{% endif %}
 
-    {% if error %}
-    <div class="warn">⚠️ {{ error }}</div>
+  <div class="slip">
+    <div class="center">
+      {% if slip.priority %}<div class="emerg">*** EMERGENCY ***</div>{% endif %}
+      <div class="line"></div>
+      <h2>TOKEN: {{ slip.token_number }}</h2>
+      <div class="line"></div>
+      <h3>{{ clinic_name }}</h3>
+      <p><strong>Dr. {{ doctor_name }}</strong></p>
+      {% if specialization %}<p>{{ specialization }}</p>{% endif %}
+      {% if clinic_phone %}<p>Phone: {{ clinic_phone }}</p>{% endif %}
+    </div>
+    <div class="line"></div>
+    <p><strong>Patient:</strong> {{ slip.patient_name }}</p>
+    <p><strong>Age/Sex:</strong> {{ slip.patient_age or 'N/A' }} / {{ slip.gender or 'N/A' }}</p>
+    <p><strong>Phone:</strong> {{ slip.patient_phone or 'N/A' }}</p>
+    <p><strong>Date:</strong> {{ slip.date }} {{ slip.time }}</p>
+    <div class="line"></div>
+    <p><strong>BP:</strong> {{ slip.blood_pressure or '__________' }}</p>
+    <p><strong>Sugar:</strong> {{ slip.sugar or '__________' }}</p>
+    <p><strong>Pulse:</strong> {{ slip.heart_rate or '__________' }}</p>
+    <p><strong>Symptoms:</strong> {{ slip.notes or '__________' }}</p>
+    <div class="line"></div>
+    <p><strong>Fee:</strong> {{ consultation_fee or 'N/A' }} Rs</p>
+    {% if qr_svg %}
+    <div class="line"></div>
+    <div class="qr">{{ qr_svg|safe }}<small>Scan to see your live token</small></div>
     {% endif %}
+    <div class="line"></div>
+    <div class="center"><p>Thank you! Get well soon.</p></div>
+    <div class="line"></div>
+    <p class="dev">Developed by SEHRAM KHALID</p>
+  </div>
 
-    <div class="slip" id="visual-slip">
-        <div class="center">
-            <div class="line"></div>
-            <h2>*** TOKEN: {{ slip.token_number }} ***</h2>
-            <div class="line"></div>
-            <h3>{{ clinic_name }}</h3>
-            <p><strong>Dr. {{ doctor_name }}</strong></p>
-            {% if specialization %}<p>{{ specialization }}</p>{% endif %}
-            {% if clinic_phone %}<p>Phone: {{ clinic_phone }}</p>{% endif %}
-        </div>
-        <div class="line"></div>
-        <p><strong>Patient:</strong> {{ slip.patient_name }}</p>
-        <p><strong>Age/Sex:</strong> {{ slip.patient_age }} Years / {{ slip.gender or 'N/A' }}</p>
-        <p><strong>Phone:</strong> {{ slip.patient_phone }}</p>
-        <p><strong>Date:</strong> {{ slip.date }} - {{ slip.time }}</p>
-        <div class="line"></div>
-        <p><strong>BP:</strong> {{ slip.blood_pressure or '_____________' }}</p>
-        <p><strong>Sugar:</strong> {{ slip.sugar or '_____________' }}</p>
-        <p><strong>Pulse:</strong> {{ slip.heart_rate or '_____________' }}</p>
-        <p><strong>Symptoms:</strong> {{ slip.notes or '_____________' }}</p>
-        <div class="line"></div>
-        <p><strong>Fee:</strong> {{ consultation_fee }} Rupees</p>
-        <div class="line"></div>
-        <div class="center">
-            <p>Thank you! Get well soon.</p>
-        </div>
-    </div>
+  <div class="actions">
+    <a class="btn green" href="rawbt:base64,{{ rawbt_data }}">Print via RawBT (mobile)</a>
+    <button type="button" class="btn blue" onclick="window.print()">Print via PC (browser)</button>
 
-    <div class="actions">
-        <!-- Mobile: RawBT ko poora print data seedha server se mil raha hai -->
-        <a class="btn btn-green" href="rawbt:base64,{{ rawbt_data }}">🖨️ Print via RawBT (Mobile)</a>
-
-        <!-- PC / Laptop -->
-        <button type="button" class="btn btn-blue" onclick="window.print()">💻 Print via PC (Browser)</button>
-
-        {% if slip.confirmed %}
-            <div class="done">✅ Token {{ slip.token_number }} ka record save ho chuka hai</div>
-            <a class="btn btn-gray" href="/dashboard">➕ Next Patient / Dashboard</a>
-        {% else %}
-            <div class="hint">
-                Pehle slip print karein. Jab <b>slip nikal aaye</b> tab neeche Confirm dabayein.
-                Confirm se pehle token record mein save nahi hota aur live token par nahi aata.
-            </div>
-
-            <!-- Slip nikal aayi: ab record save hoga -->
-            <form action="/confirm-print" method="POST">
-                <button type="submit" class="btn btn-green">✅ Slip nikal gayi, Confirm karein</button>
-            </form>
-
-            <!-- Print nahi hui: slip cancel -->
-            <form action="/cancel-print" method="POST" onsubmit="return confirm('Slip cancel karein? Is token ka record save nahi hoga.');">
-                <button type="submit" class="btn btn-red">❌ Print nahi hui, Cancel karein</button>
-            </form>
-        {% endif %}
-    </div>
-
+    {% if slip.confirmed %}
+      <div class="done">Token {{ slip.token_number }} record saved</div>
+      <a class="btn gray" href="/dashboard">Back to dashboard</a>
+    {% else %}
+      <div class="hint">Print the slip first. Once <b>the slip has come out</b>, press Confirm below. The token is not saved before you confirm.</div>
+      <form action="/confirm-print" method="POST"><button type="submit" class="btn green">Slip printed, Confirm</button></form>
+      <form action="/cancel-print" method="POST" data-confirm="Cancel this slip? This token will not be saved.">
+        <button type="submit" class="btn red">Not printed, Cancel</button></form>
+    {% endif %}
+  </div>
+  <script>document.addEventListener('submit',function(e){var m=e.target.dataset.confirm;if(m&&!confirm(m))e.preventDefault();});</script>
 </body>
 </html>

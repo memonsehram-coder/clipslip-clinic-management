@@ -1,0 +1,32 @@
+{% extends "app.html" %}
+{% set active = 'printer' %}
+{% block title %}CliqSlip - Printer{% endblock %}
+{% block heading %}Printer setup{% endblock %}
+{% block content %}
+<div class="stack" style="max-width:720px">
+  <section class="card">
+    <h2>Bluetooth printing from mobile (RawBT)</h2>
+    <p class="sub">For a 58mm thermal printer. Set it up once, then print every slip with one tap.</p>
+    <ol style="padding-left:20px;margin:0;display:grid;gap:8px">
+      <li>Install the <b>RawBT</b> app on your phone (Play Store).</li>
+      <li><b>Pair</b> the printer in your phone's Bluetooth settings.</li>
+      <li>Open RawBT, select the printer and set the paper size to <b>58mm</b>.</li>
+      <li>Press <b>Test print</b> below. If a slip comes out, everything is fine.</li>
+      <li>Create a token on the dashboard and press <b>Print via RawBT</b> on the slip page.</li>
+    </ol>
+    <p style="margin:16px 0 0"><a class="btn green" href="rawbt:base64,{{ test_data }}"><svg class="ic"><use href="#i-printer"/></svg>Test print</a></p>
+  </section>
+  <section class="card">
+    <h2>From a PC / laptop</h2>
+    <p class="sub" style="margin:0">On the slip page press <b>Print via PC</b>. Choose 58mm paper size and zero margins.</p>
+  </section>
+  <section class="card">
+    <h2>Problems and fixes</h2>
+    <ul style="padding-left:20px;margin:0;display:grid;gap:6px">
+      <li>Nothing prints: select the printer again in RawBT and keep Bluetooth on.</li>
+      <li>Strange characters: write names and notes in English (Roman) letters.</li>
+      <li>QR does not print: older printers may not support QR codes. The rest of the slip will still print.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

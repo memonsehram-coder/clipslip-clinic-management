@@ -1,0 +1,20 @@
+{% extends "app.html" %}
+{% set active = 'database' %}
+{% block title %}CliqSlip - Database{% endblock %}
+{% block heading %}Patient records{% endblock %}
+{% block content %}
+<div class="stack">
+  <div class="sec-head">
+    <h2>Months of {{ year }}</h2>
+    <div class="years">
+      {% for y in years|reverse %}<a class="btn sm {{ '' if y == year else 'ghost' }}" href="/database?year={{ y }}">{{ y }}</a>{% endfor %}
+    </div>
+  </div>
+  <div class="tiles">
+    {% for m in months %}
+      <a class="tile {{ 'full' if m.count else 'empty-day' }}" href="/database/month/{{ year }}/{{ m.num }}">
+        <b>{{ m.name }}</b><span>{{ m.count }} patients</span></a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

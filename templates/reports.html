@@ -1,0 +1,29 @@
+{% extends "app.html" %}
+{% set active = 'reports' %}
+{% block title %}CliqSlip - Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block content %}
+<div class="stack">
+  <p class="muted" style="margin:0">Last 30 days summary. Cancelled tokens are not included.</p>
+  <div class="grid g5">
+    <div class="stat hl"><span>Last 30 days</span><b>{{ total30 }}</b></div>
+    <div class="stat"><span>Last 7 days</span><b>{{ total7 }}</b></div>
+    <div class="stat"><span>Daily average</span><b>{{ avg }}</b></div>
+    <div class="stat"><span>Busiest hour</span><b>{{ busiest }}</b></div>
+    <div class="stat"><span>Estimated collection (Rs)</span><b>{{ cash }}</b></div>
+  </div>
+  <section class="card">
+    <h2>Patients this week</h2><p class="sub">How many patients came each day.</p>
+    <div class="bars">
+      {% for w in week %}<div class="col {{ 'peak' if w.n and w.pct == 100 }}"><b>{{ w.n }}</b><div class="bar" style="height:{{ w.pct }}%"></div><span>{{ w.label }}<br>{{ w.sub }}</span></div>{% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <h2>Busy hours</h2><p class="sub">Patients by hour of the day.</p>
+    <div class="bars">
+      {% for h in hours %}<div class="col {{ 'peak' if h.n and h.pct == 100 }}"><b>{{ h.n }}</b><div class="bar" style="height:{{ h.pct }}%"></div><span>{{ h.label }}</span></div>{% endfor %}
+    </div>
+  </section>
+  <p class="muted">Cancelled tokens: {{ cancelled }}. Collection = patients &times; consultation fee (estimate).</p>
+</div>
+{% endblock %}
